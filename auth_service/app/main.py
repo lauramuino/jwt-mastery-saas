@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from .database import engine, Base, get_db
 from .models import User
 from .schemas import UserCreate, UserLogin, TokenRefreshRequest
-from .security import hash_password, verify_password, create_access_token, create_refresh_token, decode_access_token
+from .security import hash_password, verify_password, create_access_token, create_refresh_token, decode_access_token, get_jwks
 from .dependencies import get_current_user_payload, require_role
 from .redis_client import is_token_blacklisted, blacklist_token
 
@@ -13,6 +13,11 @@ from .redis_client import is_token_blacklisted, blacklist_token
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Phase 2: Modular JWT Auth")
+
+
+@app.get("/.well-known/jwks.json")
+def jwks_endpoint():
+    return get_jwks()
 
 
 @app.post("/register", status_code=201)
